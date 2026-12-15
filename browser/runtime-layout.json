@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 3,
+  "target": "wasm32",
+  "applicationStaticDataEnd": 417164,
+  "managedExecutableEntryPoint": null,
+  "runtimeFeatures": [
+    "ephemeron-handles",
+    "finalization",
+    "local-time",
+    "object-clone",
+    "random-seed",
+    "uninitialized-arrays",
+    "weak-handles"
+  ],
+  "nativeImports": [
+    {
+      "libraryName": "libc",
+      "entryPoint": "cos",
+      "parameters": [
+        "f64"
+      ],
+      "returnType": "f64"
+    },
+    {
+      "libraryName": "libc",
+      "entryPoint": "exp",
+      "parameters": [
+        "f64"
+      ],
+      "returnType": "f64"
+    }
+  ],
+  "importModules": []
+}

@@ -1,103 +1,41 @@
-# Nethereum · Frames and leanSPHINCS
+# Nethereum · Hegotá frame notebook
 
-**Your Nethereum flow. A different signer.**
+A responsive, interactive tutorial for Hegotá devnet‑0. Create a disposable account, get test ETH from the faucet, inspect a frame transaction, and explore contracts and same-address migration. Each lesson pairs a Nethereum example with a runnable action.
 
-A working, notebook-style tutorial for creating a leanSPHINCS account, getting faucet ETH, sending native frame transactions and interacting with contracts on Daisugi. This repository hosts the published Avalonia WebAssembly application; the desktop application uses the same views, signer and Nethereum services.
+[GitHub Pages](https://nethereum.github.io/FramesSphincsDemo/) · [Nethereum source](https://github.com/Nethereum/Nethereum)
 
-**[Open the live demo](https://nethereum.github.io/FramesSphincsDemo/)** · [Nethereum](https://github.com/Nethereum/Nethereum)
-
-## Preview
-
-Start with an account and its matching devnet faucet. Each numbered cell pairs a short explanation with selectable C# code, a run action and nearby output.
-
-![Account-first notebook with devnet selection, Nethereum code and faucet details](docs/images/account-and-faucet.jpg)
+![Hegotá frame notebook with lesson navigation, network details and account setup](docs/images/hegota-notebook.png)
 
 ## Walkthrough
 
-| Lesson | What you can do |
+| Lesson | Try it |
 | --- | --- |
-| **01 · Account and faucet** | Check Daisugi, create or restore a local key, predict the account address, save an encrypted backup, request test ETH and refresh the balance. |
-| **02 · Transactions** | Keep the familiar account → Web3 → receipt flow. Prepare and review a transfer, then inspect the DEFAULT, VERIFY and SENDER instructions underneath. |
-| **03 · Contracts** | Inspect a confirmed public transaction, deploy a counter and call it twice, review and submit inline, then read the counter or an ERC-20 contract. |
-| **04 · Nethereum API** | See where the new signer plugs into FrameAccount and how normal contract services, ABI encoding and receipts remain familiar. |
-| **05 · Inside SPHINCS** | Follow a toy hash chain, generate a separate learning key, reproduce an official known answer and step through actual public verifier values. Tamper with the inputs and inspect the rejection. |
+| Account and faucet | Create a browser account, save an encrypted backup, and check its funding. |
+| Frame transactions | Inspect an unsigned local example, then prepare a signed call and review it before sending. |
+| Contracts | Read the registration fee and deploy or increment a counter using the same account. |
+| Account migration | Inspect both receipts from a finalized public example of migration to LeanSPHINCS at the original address. |
+| Inside LeanSPHINCS | Follow the proof verification steps, flip a signature bit, and run six pinned release vectors. |
 
-The run buttons execute compiled sample actions. This is a guided tutorial, rather than an editable C# kernel.
-
-### Get started
-
-1. Open **Account and faucet** and run the devnet check. Daisugi is the supported, checked deployment.
-2. Create a network account, or restore an existing backup. Save a new account's encrypted backup before funding it.
-3. Copy the **20-byte account address** to the linked Daisugi faucet. The 32-byte public key is a different value. Refresh the balance after receiving test ETH.
-4. Continue to **Transactions** or **Contracts**. Preparation signs locally; the separate submit button broadcasts only the reviewed transaction.
-
-You can explore without funding an account: load the confirmed public example in **Contracts**, or run the learning exercises in **Inside SPHINCS**. The public transaction record is checked locally; reading current contract state makes an explicit RPC request.
-
-## The familiar Nethereum flow
-
-The signature scheme is selected at the account boundary. After setup, your application still uses Web3 and generated contract services.
-
-```csharp
-var signer = new LeanSphincsExternalSigner(key);
-var account = new FrameAccount(predictedAddress, signer, chainId);
-var web3 = new Web3(account, rpcUrl);
-
-var token = web3.Eth.ERC20.GetContractService(tokenAddress);
-var balance = await token.BalanceOfQueryAsync(account.Address);
-```
-
-First-use deployment needs the factory and deployment data shown in the transaction lesson. The network must support native frame transactions, and the account contract must accept this signature format. The notebook reuses Nethereum's existing transaction, signing, ABI, frame-builder and contract-service implementations.
-
-### Contracts, with the review kept inline
-
-The counter example deploys a contract and calls it twice in one signed transaction. Its review shows each frame's mode, purpose, target, flags and gas limits. Confirmed public examples cannot be submitted again.
-
-![Inline contract transaction review with decoded VERIFY, DEFAULT and SENDER frames](docs/images/contract-frames.jpg)
-
-### See the internals, one step at a time
-
-The highlighted component follows actual events from the managed verifier: message positions, FORS commitments, WOTS chains and recovered tree roots. The public key is 32 bytes and a signature is 7,740 bytes. Learning keys are separate from funded network keys.
-
-![SPHINCS verifier walkthrough highlighting the recovered FORS commitment and its actual public value](docs/images/sphincs-internals.jpg)
-
-## Keys, recovery and experimental status
-
-Key generation, signing, verification and backup encryption run locally in WebAssembly. Private seeds and mnemonics are not sent to the hosting server or RPC. Save the encrypted backup and keep its password separately before closing or reloading the app.
-
-The public transaction journal uses this browser origin's local storage and Web Locks. **Resume pending receipt** checks a retained transaction after an interruption. Clearing site data removes that journal; keep key backups separately. Moving the demo to a different hostname creates a different browser storage origin.
-
-This is experimental devnet software using unaudited contracts. Use disposable devnet keys and test ETH. ERC-20 reads, counter deployment and batching are demonstrated; token writes and EIP-7702 remain later lessons. A funded transaction submitted from the browser is still a separate end-to-end validation gate.
+The offline lessons make zero RPC requests. Live reads, signing preparation, and transaction submission each require an explicit action. Private keys and encrypted backup creation stay in the browser.
 
 ## Run locally
 
-This repository contains the already published static files. For example, with Python installed:
-
 ```sh
-python -m http.server 5187 --bind 127.0.0.1
+node serve.mjs .
 ```
 
-Open http://127.0.0.1:5187/ rather than opening index.html directly. Current browsers with WebAssembly and Web Locks support are required for the full transaction flow. HTTPS is used on Pages; localhost works for local development.
+Open [localhost on port 5199](http://127.0.0.1:5199/). The bundled relay uses the official ethPandaOps RPC for Hegotá devnet‑0, chain ID `705632405`. The official URL also works directly with Nethereum clients. [Official RPC](https://rpc.hegota-devnet-0.ethpandaops.io/)
 
 ## GitHub Pages
 
-The current Pages source is **main / repository root**. Keep the empty **.nojekyll** file alongside index.html: it disables Jekyll processing so that the **_framework** directory is published. Without it, the HTML may load while the WebAssembly runtime returns 404.
+The publishing source is `main` at the repository root. Keep `.nojekyll`, `browser/`, and the notebook's static files together. The offline lessons work on Pages as published.
 
-All entry-point imports use relative paths, so the application can live beneath /FramesSphincsDemo/. When updating the release, copy the full published wwwroot output, including _framework and .nojekyll. Preserve this README and docs/images; do not copy private key files or local transaction journals into the hosting repository.
+The custom domain is `framesexample.nethereum.com`. Register it in the repository's Pages settings and set its DNS CNAME to `nethereum.github.io`. Wait for HTTPS to become available before using the custom address. [GitHub Pages custom-domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#configuring-a-subdomain)
 
-The shared source projects are developed in the Nethereum repository:
+To enable the live browser cells by default, set the `hegota-rpc` meta tag in `index.html` to the public HTTPS relay URL. The official RPC currently omits browser CORS headers.
 
-- src/demos/Nethereum.LeanSphincs.Demo — shared Avalonia views and sample actions.
-- src/demos/Nethereum.LeanSphincs.Demo.Browser — thin WebAssembly host.
-- src/demos/Nethereum.LeanSphincs.Demo.Desktop — thin desktop host.
+To host the relay, set `HEGOTA_BROWSER_ORIGIN` to `https://framesexample.nethereum.com` and run `node serve.mjs .` on a host with HTTPS termination. Use `https://nethereum.github.io` as the allowed origin while the notebook uses its GitHub Pages address. Proxy `/rpc` to `http://127.0.0.1:5199/rpc` with upstream `Host: 127.0.0.1:5199`. If a reverse proxy serves both the notebook and the relay on the custom hostname, use `/rpc` as the meta tag value.
 
-Build the browser release there with:
+Build updates from the Nethereum source with `dotnet publish src/demos/Nethereum.LeanSphincs.Demo.Web -c Release`. Copy the published browser assets and notebook files, then reapply the Pages relay URL if one is configured.
 
-```sh
-dotnet publish src/demos/Nethereum.LeanSphincs.Demo.Browser -c Release
-```
-
-Publish output: src/demos/Nethereum.LeanSphincs.Demo.Browser/bin/Release/net10.0-browser/publish/wwwroot.
-
-## License
-
-[MIT](LICENSE). The application uses Nethereum, Avalonia and other dependencies with their respective licenses.
+[MIT license](LICENSE)

@@ -1,25 +1,221 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nethereum · leanSPHINCS notebook</title>
-  <style>
-    html,body,#out{margin:0;width:100%;height:100%;overflow:hidden;background:#F7F8F5;color:#23342B}
-    #out{position:relative;min-height:100dvh}
-    .loading{font:16px system-ui,sans-serif;max-width:620px;margin:12vh auto;padding:32px}
-    h1{font-size:30px}p{line-height:1.6}
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="hegota-rpc" content="">
+    <title>Nethereum · Hegotá frame notebook</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./notebook.css">
 </head>
 <body>
-  <div id="out" aria-label="Nethereum leanSPHINCS notebook">
-    <div class="loading">
-      <p>Nethereum / leanSPHINCS notebook</p>
-      <h1>Your Nethereum flow. A different signer.</h1>
-      <p>Loading the same Avalonia application used on desktop. Signing and verification run locally in your browser.</p>
-      <p id="startup-error" role="status">Loading WebAssembly…</p>
+    <a class="skip-link" href="#setup">Skip to the notebook</a>
+    <header class="site-header"><div class="header-inner">
+        <a class="brand" href="#top">Nethereum</a>
+        <a href="https://notes.ethereum.org/@ethpandaops/hegota-devnet-0">Hegotá devnet‑0 ↗</a>
+    </div></header>
+    <div class="layout" id="top">
+        <aside><nav aria-label="Notebook sections">
+            <a href="#setup">Account and faucet</a>
+            <a href="#frames">Frame transactions</a>
+            <a href="#contracts">Contracts</a>
+            <a href="#migration">Account migration</a>
+            <a href="#proofs">Inside LeanSPHINCS</a>
+        </nav></aside>
+        <main>
+            <header class="intro">
+                <h1>Frame transactions<br>with LeanSPHINCS</h1>
+                <p>Create a test account, fund it on Hegotá devnet‑0, then inspect and send a frame transaction. You can also run the local lessons without a network connection.</p>
+                <dl class="network"><div><dt>Network</dt><dd>Hegotá devnet‑0</dd></div><div><dt>Chain ID</dt><dd>705632405</dd></div><div><dt>Transaction type</dt><dd>0x06</dd></div></dl>
+            </header>
+            <section id="setup" aria-labelledby="setup-title">
+                <h2 id="setup-title">Account and faucet</h2>
+                <p>Create a disposable Ethereum account with Nethereum, keep its key, and fund its address with test ETH. This address stays the same if you later migrate the account to LeanSPHINCS.</p>
+                <div class="cell lesson">
+                    <label for="backup-password">Backup password</label>
+                    <input type="password" id="backup-password" minlength="12" placeholder="At least 12 characters" autocomplete="off">
+                    <div class="cell-tools">
+                        <button type="button" id="create-account">Create account and download backup</button>
+                    </div>
+                    <label for="restore-backup">Restore an encrypted tutorial backup</label>
+                    <input type="file" id="restore-backup" accept=".json,application/json">
+                    <div class="cell-tools"><button type="button" id="restore-account" class="secondary">Restore account</button></div>
+                    <div class="result" id="account-result" aria-live="polite" hidden></div>
+                </div>
+                <div class="cell">
+                    <pre><code>var key = EthECKey.GenerateKey();
+var account = new Account(key, 705632405);
+var backup = new KeyStoreService().EncryptAndGenerateDefaultKeyStoreAsJson(
+    password, key.GetPrivateKeyAsBytes(), account.Address);
+using (var file = File.Open("hegota-account.json", FileMode.CreateNew))
+using (var writer = new StreamWriter(file))
+    writer.Write(backup);
+
+var web3 = new Web3(account, "https://rpc.hegota-devnet-0.ethpandaops.io/");
+Console.WriteLine(account.Address);
+var balance = await web3.Eth.GetBalance.SendRequestAsync(account.Address);</code></pre>
+                </div>
+                <div class="cell lesson">
+                    <label for="rpc-url">Hegotá RPC for this browser</label>
+                    <input type="url" id="rpc-url" placeholder="https://…" autocomplete="off" aria-describedby="rpc-help">
+                    <div class="cell-tools"><button type="button" id="check-connection" class="secondary">Check Hegotá connection</button></div>
+                    <p id="rpc-help" hidden>The official RPC requires a relay for browser requests from this site. Use the bundled notebook server or enter a Hegotá RPC that allows this site.</p>
+                    <p>Official ethPandaOps RPC for Nethereum and other .NET clients<br>
+                        <a id="official-rpc" href="https://rpc.hegota-devnet-0.ethpandaops.io/"><code>https://rpc.hegota-devnet-0.ethpandaops.io/</code></a>
+                    </p>
+                    <div class="result" id="connection-result" aria-live="polite" hidden></div>
+                    <label for="account-address">Public account address</label>
+                    <input id="account-address" maxlength="42" placeholder="0x…" autocomplete="off" spellcheck="false">
+                    <div class="cell-tools">
+                        <a class="button" href="https://faucet.hegota-devnet-0.ethpandaops.io/" target="_blank" rel="noopener noreferrer">Open the Hegotá faucet ↗</a>
+                        <button type="button" id="read-balance" class="secondary">Check faucet balance</button>
+                    </div>
+                    <p>Paste your public address into the faucet, then check the balance here.</p>
+                    <div class="result" id="balance-result" aria-live="polite" hidden></div>
+                </div>
+            </section>
+            <section id="frames" aria-labelledby="frames-title">
+                <h2 id="frames-title">Frame transactions</h2>
+                <p>A transaction can carry several instructions. A <strong>PROOF</strong> registers a verified claim, <strong>VERIFY</strong> lets account code approve it, and <strong>SENDER</strong> runs a call as that account. This local example encodes a transfer and decodes it with Nethereum.</p>
+                <div class="cell">
+                    <pre><code>var frames = new FrameBatchBuilder().AddCall(recipient, 1).Build();
+var transaction = new FrameTransaction(chainId, nonce, sender, frames,
+    maxFeePerGas, maxPriorityFeePerGas, new List&lt;byte[]&gt;());
+var decoded = FrameTransactionDecoder.Instance.Decode(transaction.GetRLPEncoded());</code></pre>
+                    <div class="cell-tools"><button type="button" id="inspect-transfer">Inspect local transfer</button><span>Unsigned example · local chain 31337</span></div>
+                    <div class="result" id="transfer-result" aria-live="polite" hidden></div>
+                </div>
+                <div class="cell lesson" data-frame-lesson>
+                    <h3>Send your first Hegotá frame</h3>
+                    <p>Use the funded tutorial account to send a zero-value call to itself. The protocol verifies a secp256k1 claim for this account and charges test ETH for gas. Preparing the frame reads the network and signs in your browser. Sending is a separate action.</p>
+                    <pre><code>var account = new FrameAccount(address, new EthECKeyExternalSigner(key),
+    705632405, FrameTransactionFormat.ProofFrames, FrameGasPricing.EncodedFrames);
+var web3 = new Web3(account, rpcUrl);
+var input = new TransactionInput { To = account.Address, Value = new HexBigInteger(0) };
+var raw = await web3.TransactionManager.SignTransactionAsync(input);
+// Review the signed frame before submitting it.
+var hash = await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(raw.EnsureHexPrefix());
+var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(hash);</code></pre>
+                    <div class="cell-tools">
+                        <button type="button" id="prepare-devnet-frame" data-prepare-frame="self" disabled>Prepare signed frame</button>
+                        <button type="button" id="send-devnet-frame" class="secondary" data-send-frame disabled>Send to Hegotá</button>
+                    </div>
+                    <div class="result" id="devnet-frame-result" data-frame-result aria-live="polite" hidden></div>
+                    <div class="result" id="devnet-send-result" data-send-result aria-live="polite" hidden></div>
+                    <label for="receipt-hash">Hegotá transaction hash</label>
+                    <input id="receipt-hash" data-receipt-hash maxlength="66" placeholder="0x…" autocomplete="off" spellcheck="false">
+                    <div class="cell-tools"><button type="button" id="check-receipt" class="secondary" data-check-receipt>Check receipt</button></div>
+                    <div class="result" id="devnet-receipt-result" data-receipt-result aria-live="polite" hidden></div>
+                </div>
+            </section>
+            <section id="contracts" aria-labelledby="contracts-title">
+                <h2 id="contracts-title">Contracts and batches</h2>
+                <p>Read the current validator registration fee from Hegotá's deployed EIP‑8483 contract. An empty call returns one 32-byte value. <code>eth_call</code> runs the code against the latest state without creating a transaction or paying gas.</p>
+                <div class="cell">
+                    <pre><code>const string registration = "0x0000A087e18201ADFAb5f03b33Cb571F7E158344";
+var word = await web3.Eth.Transactions.Call.SendRequestAsync(new CallInput("0x", registration));
+var fee = new HexBigInteger(word).Value;</code></pre>
+                    <div class="cell-tools"><button type="button" id="read-registration-fee" data-contract="0x0000A087e18201ADFAb5f03b33Cb571F7E158344">Read registration fee</button><span>Live Hegotá read · no account required</span></div>
+                    <div class="result" id="registration-result" aria-live="polite" hidden></div>
+                </div>
+                <div class="cell lesson" data-frame-lesson>
+                    <h3>Deploy and call a counter</h3>
+                    <p>Start with your funded tutorial account. A DEFAULT frame calls Hegotá’s CREATE2 factory to deploy a counter at a predictable address. A SENDER frame then calls the counter to increment slot 0. Read the slot before and after the call.</p>
+                    <pre><code>var salt = Sha3Keccack.Current.CalculateHash(account.Address.HexToByteArray());
+var factory = DeployFrame.Create2FactoryAddress;
+var initCode = "0x600a600c600039600a6000f360005460010160005500".HexToByteArray();
+var counter = ContractUtils.CalculateCreate2Address(factory, salt, initCode);
+var deployment = new FrameBatchBuilder()
+    .Add(new DeployFrame(initCode, factory.HexToByteArray(), salt));
+var increment = new FrameBatchBuilder().AddCall(counter, 0);
+
+// Prepare a batch, inspect it, then submit the signed bytes.
+var deployRaw = await web3.TransactionManager.SignFrameBatchAsync(deployment);
+var deployHash = await web3.Eth.Transactions.SendRawTransaction.SendRequestAsync(deployRaw.EnsureHexPrefix());
+var receipt = await web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(deployHash);
+// After the deployment receipt succeeds, prepare the increment.
+var callRaw = await web3.TransactionManager.SignFrameBatchAsync(increment);
+var slot = await web3.Eth.GetStorageAt.SendRequestAsync(counter, new HexBigInteger(0));</code></pre>
+                    <div class="cell-tools">
+                        <button type="button" id="read-counter" class="secondary" disabled>Read counter</button>
+                        <button type="button" id="prepare-counter-deployment" data-prepare-frame="deploy" disabled>Prepare deployment</button>
+                        <button type="button" id="prepare-counter-increment" data-prepare-frame="increment" disabled>Prepare increment</button>
+                        <button type="button" id="send-counter-frame" class="secondary" data-send-frame disabled>Send counter frame</button>
+                    </div>
+                    <div class="result" id="counter-result" aria-live="polite" hidden></div>
+                    <div class="result" id="counter-frame-result" data-frame-result aria-live="polite" hidden></div>
+                    <div class="result" id="counter-send-result" data-send-result aria-live="polite" hidden></div>
+                    <label for="counter-receipt-hash">Counter transaction hash</label>
+                    <input id="counter-receipt-hash" data-receipt-hash maxlength="66" placeholder="0x…" autocomplete="off" spellcheck="false">
+                    <div class="cell-tools"><button type="button" id="check-counter-receipt" class="secondary" data-check-receipt>Check counter receipt</button></div>
+                    <div class="result" id="counter-receipt-result" data-receipt-result aria-live="polite" hidden></div>
+                </div>
+                <p>When your account authorizes its LeanSPHINCS key, pass the signer to <code>FrameAccount</code>. Read a deployed token using its generated service, or use the frame batch API to prepare several calls together.</p>
+                <div class="cell">
+                    <pre><code>var signer = new LeanSphincsExternalSigner(leanKey);
+var account = new FrameAccount(address, signer, chainId,
+    FrameTransactionFormat.ProofFrames, FrameGasPricing.EncodedFrames)
+    { Validation = FrameAccountValidation.Erc8286Verify };
+var web3 = new Web3(account, rpcUrl);
+var token = web3.Eth.ERC20.GetContractService(tokenAddress);
+var balance = await token.BalanceOfQueryAsync(account.Address);</code></pre>
+                    <div class="cell-tools"><button type="button" id="inspect-batch">Inspect an atomic batch</button><span>Two local calls in one transaction</span></div>
+                    <div class="result" id="batch-result" aria-live="polite" hidden></div>
+                </div>
+            </section>
+            <section id="migration" aria-labelledby="migration-title">
+                <h2 id="migration-title">Migrate the same address</h2>
+                <p>A migration authorizes a new LeanSPHINCS key and retires ECDSA for the existing address. The SDK checks the deployed helper and implementation code before signing. Use the deployment record to obtain the trusted implementation hash.</p>
+                <div class="cell">
+                    <pre><code>var deployment = new NethereumAccountDeployment { EntryPoint = entryPoint };
+var implementation = await NethereumAccountService
+    .DeployContractAndGetServiceAsync(web3, deployment);
+var implementationAddress = implementation.ContractAddress;</code></pre>
+                    <div class="cell-tools"><span>Deploy the implementation once and record its address and runtime code hash.</span></div>
+                </div>
+                <div class="cell">
+                    <pre><code>var service = new FrameAccountMigrationService(web3.Eth);
+var migration = await service.SignLeanSphincsMigrationAsync(
+    new EthECKeyExternalSigner(ownerKey), new LeanSphincsExternalSigner(leanKey),
+    implementationAddress, implementationCodeHash, new EvmUInt256(705632405),
+    new EvmUInt256(5_000_000_000UL), new EvmUInt256(1_000_000_000UL));
+var signedBytes = migration.GetRLPEncoded();</code></pre>
+                    <div class="cell-tools">
+                        <a href="https://github.com/Nethereum/Nethereum/blob/dev/src/Nethereum.AccountAbstraction/README.md#migrate-a-funded-eoa-to-leansphincs-on-hegota-devnet-0">Deployment and finality steps ↗</a>
+                    </div>
+                </div>
+                <div class="cell lesson">
+                    <h3>Follow a migration on Hegotá</h3>
+                    <p>The funded account <code>0x685c8b258AD89419A57a66DaDfC57268ff4B0E8A</code> migrated and then sent a second transaction from that address. Both transactions finalized. Checking either receipt reads from the selected RPC.</p>
+                    <p>The migration has five frames. Two PROOF frames establish the old and new signers, a VERIFY frame approves the batch, and two SENDER frames install the delegation and register the LeanSPHINCS key.</p>
+                    <div class="cell-tools">
+                        <button type="button" id="read-migration-receipt" class="secondary" data-example-receipt="0x664ade3b1f4ddee33c55ec0e2179940734aaab6ac5d431b8c68302782b5d5894" aria-controls="migration-receipt-result">Check migration receipt</button>
+                    </div>
+                    <div class="result" id="migration-receipt-result" aria-live="polite" hidden></div>
+                    <p>The follow-up has three frames. A LeanSPHINCS PROOF, a VERIFY frame, and a SENDER call exercise the new signer at the original address.</p>
+                    <div class="cell-tools">
+                        <button type="button" id="read-migration-follow-up" class="secondary" data-example-receipt="0x5f58d9b33c5824d519bcfa91fa95f97f811e4ebb9378242531d2d97dd857ca8a" aria-controls="migration-follow-up-result">Check follow-up receipt</button>
+                    </div>
+                    <div class="result" id="migration-follow-up-result" aria-live="polite" hidden></div>
+                </div>
+            </section>
+            <section id="proofs" aria-labelledby="proofs-title">
+                <h2 id="proofs-title">Inside LeanSPHINCS</h2>
+                <p>Think of the public key as the root of a tree. The proof reveals selected hash values so a verifier can work back up to that root. Follow the values produced by the actual Nethereum verifier.</p>
+                <div class="cell lesson">
+                    <label for="learning-message">Learning message</label>
+                    <input id="learning-message" value="Hello, Hegotá." maxlength="280" autocomplete="off">
+                    <div class="cell-tools">
+                        <button type="button" id="sign-message">Sign and trace</button>
+                        <button type="button" id="verify-vectors" class="secondary">Verify released vectors</button>
+                        <button type="button" id="tamper-proof" class="secondary" disabled>Change one bit</button>
+                    </div>
+                    <p>This learning cell uses a temporary key and hashes your text to 36 bytes. A native frame signs its 32-byte canonical hash followed by four zero bytes.</p>
+                    <div class="result" id="proof-result" aria-live="polite" hidden></div>
+                </div>
+            </section>
+        </main>
     </div>
-  </div>
-  <script type="module" src="./main.js"></script>
+    <script type="module" src="./notebook.mjs"></script>
 </body>
 </html>

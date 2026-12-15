@@ -1,0 +1,513 @@
+{
+  "version": 2,
+  "target": "wasm32",
+  "statusAbi": {
+    "successStatus": 0,
+    "hostFailureStatus": 1,
+    "scalarResultOffset": 0
+  },
+  "targetLayout": {
+    "managedReferenceSize": 4,
+    "stringLengthOffset": 4,
+    "stringDataOffset": 8,
+    "arrayLengthOffset": 4,
+    "arrayDataPointerOffset": 8,
+    "spanReferenceOffset": 0,
+    "spanLengthOffset": 4
+  },
+  "imports": [
+    {
+      "module": "netwasm.host.v1",
+      "name": "error_offer_export",
+      "parameters": [
+        "i32"
+      ],
+      "result": "void",
+      "call": "direct",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    },
+    {
+      "module": "netwasm.host.v1",
+      "name": "error_pending_managed",
+      "parameters": [],
+      "result": "i64",
+      "call": "direct",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    },
+    {
+      "module": "netwasm.host.v1",
+      "name": "error_pending_message",
+      "parameters": [],
+      "result": "string",
+      "call": "status",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    },
+    {
+      "module": "netwasm.host.v1",
+      "name": "error_same",
+      "parameters": [
+        "i32",
+        "i32"
+      ],
+      "result": "bool",
+      "call": "direct",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    },
+    {
+      "module": "netwasm.host.v1",
+      "name": "error_stack",
+      "parameters": [
+        "i32"
+      ],
+      "result": "string",
+      "call": "status",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    },
+    {
+      "module": "netwasm.host.v1",
+      "name": "error_take",
+      "parameters": [],
+      "result": "i32",
+      "call": "direct",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    },
+    {
+      "module": "netwasm.host.v1",
+      "name": "value_copy",
+      "parameters": [
+        "i32"
+      ],
+      "result": "i32",
+      "call": "direct",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    },
+    {
+      "module": "netwasm.host.v1",
+      "name": "value_release",
+      "parameters": [
+        "i32"
+      ],
+      "result": "void",
+      "call": "direct",
+      "asyncReturn": null,
+      "resolveExport": null,
+      "rejectExport": null,
+      "cancelExport": null,
+      "declaringAssembly": "NetWasm.CoreLib"
+    }
+  ],
+  "exports": [
+    {
+      "name": "checkConnection",
+      "parameters": [
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl"
+      ],
+      "nonNullableParameters": [
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.06000001",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.06000001",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.06000001",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "createAccount",
+      "parameters": [
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "password"
+      ],
+      "nonNullableParameters": [
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": null,
+      "statusExport": null,
+      "resultExport": null,
+      "completeExport": null,
+      "completionResult": null
+    },
+    {
+      "name": "inspectLocalTransfer",
+      "parameters": [
+        "bool"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "batch"
+      ],
+      "nonNullableParameters": [
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": null,
+      "statusExport": null,
+      "resultExport": null,
+      "completeExport": null,
+      "completionResult": null
+    },
+    {
+      "name": "prepareCounterFrame",
+      "parameters": [
+        "string",
+        "bool"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl",
+        "deploy"
+      ],
+      "nonNullableParameters": [
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.06000005",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.06000005",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.06000005",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "prepareDevnetFrame",
+      "parameters": [
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl"
+      ],
+      "nonNullableParameters": [
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.06000004",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.06000004",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.06000004",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "readBalance",
+      "parameters": [
+        "string",
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl",
+        "address"
+      ],
+      "nonNullableParameters": [
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.06000002",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.06000002",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.06000002",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "readCounter",
+      "parameters": [
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl"
+      ],
+      "nonNullableParameters": [
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.06000006",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.06000006",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.06000006",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "readDevnetReceipt",
+      "parameters": [
+        "string",
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl",
+        "hash"
+      ],
+      "nonNullableParameters": [
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.0600000b",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.0600000b",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.0600000b",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "readRegistrationFee",
+      "parameters": [
+        "string",
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl",
+        "address"
+      ],
+      "nonNullableParameters": [
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.06000003",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.06000003",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.06000003",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "restoreAccount",
+      "parameters": [
+        "string",
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "json",
+        "password"
+      ],
+      "nonNullableParameters": [
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": null,
+      "statusExport": null,
+      "resultExport": null,
+      "completeExport": null,
+      "completionResult": null
+    },
+    {
+      "name": "signLearningMessage",
+      "parameters": [
+        "string",
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "seedHex",
+        "text"
+      ],
+      "nonNullableParameters": [
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": null,
+      "statusExport": null,
+      "resultExport": null,
+      "completeExport": null,
+      "completionResult": null
+    },
+    {
+      "name": "submitDevnetFrame",
+      "parameters": [
+        "string",
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "rpcUrl",
+        "raw"
+      ],
+      "nonNullableParameters": [
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": "task",
+      "statusExport": "netwasm.async.export.status.Nethereum.LeanSphincs.Demo.Web.0600000a",
+      "resultExport": "netwasm.async.export.result.Nethereum.LeanSphincs.Demo.Web.0600000a",
+      "completeExport": "netwasm.async.export.complete.Nethereum.LeanSphincs.Demo.Web.0600000a",
+      "completionResult": "exception-handle-v1"
+    },
+    {
+      "name": "traceVerification",
+      "parameters": [
+        "string",
+        "string",
+        "string"
+      ],
+      "result": "string",
+      "parameterNames": [
+        "publicKey",
+        "message",
+        "signature"
+      ],
+      "nonNullableParameters": [
+        true,
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": null,
+      "statusExport": null,
+      "resultExport": null,
+      "completeExport": null,
+      "completionResult": null
+    },
+    {
+      "name": "verify",
+      "parameters": [
+        "string",
+        "string",
+        "string"
+      ],
+      "result": "bool",
+      "parameterNames": [
+        "publicKey",
+        "message",
+        "signature"
+      ],
+      "nonNullableParameters": [
+        true,
+        true,
+        true
+      ],
+      "nonNullableResult": true,
+      "asyncReturn": null,
+      "statusExport": null,
+      "resultExport": null,
+      "completeExport": null,
+      "completionResult": null
+    }
+  ],
+  "callbacks": [],
+  "witImports": [
+    {
+      "interface": "wasi:cli/environment@0.3.2",
+      "function": "get-environment"
+    },
+    {
+      "interface": "wasi:cli/stderr@0.3.2",
+      "function": "write-via-stream"
+    },
+    {
+      "interface": "wasi:clocks/monotonic-clock@0.3.2",
+      "function": "now"
+    },
+    {
+      "interface": "wasi:clocks/system-clock@0.3.2",
+      "function": "now"
+    },
+    {
+      "interface": "wasi:filesystem/preopens@0.3.2",
+      "function": "get-directories"
+    },
+    {
+      "interface": "wasi:filesystem/types@0.3.2",
+      "function": "[method]descriptor.read-via-stream"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[method]fields.copy-all"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[method]request.set-authority"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[method]request.set-method"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[method]request.set-path-with-query"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[method]request.set-scheme"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[method]response.get-headers"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[method]response.get-status-code"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[resource-drop]fields"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[resource-drop]request"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[resource-drop]response"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[static]fields.from-list"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[static]request.new"
+    },
+    {
+      "interface": "wasi:http/types@0.3.2",
+      "function": "[static]response.consume-body"
+    },
+    {
+      "interface": "wasi:random/random@0.3.2",
+      "function": "get-random-bytes"
+    }
+  ],
+  "importModules": [],
+  "moduleImports": []
+}
